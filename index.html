@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Be Safe AD Lab 2026 - Full Console</title>
+<style>
+:root{
+  --w-blue:#0078d4; --w-blue2:#00a2ff; --w-purple:#6b5cff; --w-cyan:#7ee7ff;
+  --bg:#07111f; --glass:rgba(255,255,255,.13); --glass2:rgba(255,255,255,.2);
+  --line:rgba(255,255,255,.22); --txt:#f7fbff; --muted:#c8dcf7;
+  --ok:#42ea95; --warn:#ffd15a; --bad:#ff5577; --panel:#0b1527;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font-family:"Segoe UI Variable","Segoe UI",Arial,sans-serif;color:var(--txt)}
+body{
+  background:
+    radial-gradient(circle at 10% 8%,rgba(0,162,255,.52),transparent 30%),
+    radial-gradient(circle at 92% 0%,rgba(107,92,255,.42),transparent 30%),
+    radial-gradient(circle at 50% 100%,rgba(0,120,212,.28),transparent 34%),
+    linear-gradient(135deg,#06111f,#143b6a 55%,#07111f);
+  overflow:hidden;
+}
+.hidden{display:none!important}
+button,input,select,textarea{font-family:inherit}
+button{cursor:pointer}
+.small{font-size:12px;color:var(--muted)}
+.muted{color:var(--muted)}
+code{background:rgba(0,0,0,.35);padding:2px 6px;border-radius:8px;color:#9df4ff}
+#boot{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:18px;background:radial-gradient(circle at 30% 20%,rgba(0,162,255,.55),transparent 32%),linear-gradient(135deg,#071426,#124a83)}
+.boot-card{width:min(100%,1080px);max-height:95vh;overflow:auto;border-radius:30px;background:rgba(255,255,255,.13);border:1px solid var(--line);backdrop-filter:blur(24px);box-shadow:0 35px 100px rgba(0,0,0,.45)}
+.winbar{height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;border-bottom:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.11)}
+.dots{display:flex;gap:8px}.dot{width:13px;height:13px;border-radius:50%}.r{background:#ff5f57}.y{background:#febc2e}.g{background:#28c840}
+.boot-content{padding:38px}.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:24px}
+h1{font-size:clamp(36px,5vw,62px);line-height:1;margin:0 0 12px;letter-spacing:-1.7px}
+p,li{color:var(--muted);line-height:1.6}
+.card,.console,.pane,.log,.explain,.modal-card,.dash-card{background:var(--glass);border:1px solid var(--line);border-radius:22px;backdrop-filter:blur(18px);box-shadow:0 18px 45px rgba(0,0,0,.2)}
+.card{padding:20px}
+input,select,textarea{width:100%;margin-top:8px;padding:12px 13px;border-radius:14px;border:1px solid rgba(255,255,255,.28);background:rgba(0,0,0,.23);color:white;outline:none}
+textarea{min-height:92px;resize:vertical}
+.btn{border:0;border-radius:14px;color:#fff;font-weight:800;padding:11px 14px;background:linear-gradient(135deg,var(--w-blue),var(--w-blue2),var(--w-purple));box-shadow:0 10px 26px rgba(0,120,212,.35);transition:.18s}
+.btn:hover{transform:translateY(-1px);filter:brightness(1.07)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn.secondary{background:rgba(255,255,255,.14);border:1px solid var(--line);box-shadow:none}
+.btn.danger{background:linear-gradient(135deg,#d9365d,#ff5577)}
+.btn.ok{background:linear-gradient(135deg,#0ca66b,#42ea95)}
+.btn.warn{background:linear-gradient(135deg,#b07600,#ffd15a);color:#111}
+.main{height:100vh;display:flex;flex-direction:column}
+.topbar{flex:0 0 auto;min-height:64px;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:14px;background:rgba(255,255,255,.11);border-bottom:1px solid rgba(255,255,255,.18);backdrop-filter:blur(18px)}
+.brand{display:flex;align-items:center;gap:12px;font-weight:900}
+.logo{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(135deg,var(--w-blue2),var(--w-blue),var(--w-purple));box-shadow:0 0 24px rgba(0,162,255,.55)}
+.workspace{flex:1;min-height:0;display:grid;grid-template-columns:1.35fr .92fr;overflow:hidden}
+.left,.right{min-height:0;overflow:auto;padding:16px}.left{border-right:1px solid rgba(255,255,255,.18)}
+.title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+h2,h3{margin:0}.badge{font-size:12px;border-radius:999px;padding:6px 10px;background:rgba(0,162,255,.18);border:1px solid rgba(126,231,255,.45);white-space:nowrap}
+.console{overflow:hidden}.console-head{height:44px;display:flex;align-items:center;gap:12px;padding:0 14px;background:rgba(255,255,255,.13);border-bottom:1px solid rgba(255,255,255,.18)}
+.console-body{display:grid;grid-template-columns:295px 1fr;min-height:640px}.tree{border-right:1px solid rgba(255,255,255,.16);padding:12px;background:rgba(0,0,0,.12);overflow:auto;max-height:calc(100vh - 178px)}
+.node{padding:8px 10px;border-radius:10px;margin:2px 0;color:#eaf6ff;display:flex;align-items:center;gap:8px;font-size:14px;user-select:none}
+.node:hover,.node.active{background:rgba(0,120,212,.32)}.node.child{margin-left:18px}.node.child2{margin-left:36px}.ico{width:20px;text-align:center}.twisty{width:12px;color:#d9f7ff}
+.details{padding:14px;overflow:auto}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.searchbar{display:grid;grid-template-columns:1fr 160px 130px;gap:8px;margin-bottom:12px}
+.table-wrap{overflow:auto;border-radius:16px;border:1px solid rgba(255,255,255,.15)}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:860px;background:rgba(0,0,0,.12)}
+th,td{padding:10px;border-bottom:1px solid rgba(255,255,255,.13);text-align:left;vertical-align:top}
+th{background:rgba(255,255,255,.12);color:#e8f7ff;position:sticky;top:0}
+tr:hover td{background:rgba(0,120,212,.12)}
+.status{display:inline-flex;align-items:center;gap:7px}.light{width:9px;height:9px;border-radius:50%;background:var(--ok);box-shadow:0 0 12px var(--ok)}.light.bad{background:var(--bad);box-shadow:0 0 12px var(--bad)}.light.warn{background:var(--warn);box-shadow:0 0 12px var(--warn)}
+.object-card{margin-top:12px;padding:15px;border-radius:18px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.tab{padding:8px 11px;border-radius:12px;background:rgba(255,255,255,.11);border:1px solid rgba(255,255,255,.16)}.tab.active{background:rgba(0,120,212,.38)}
+.props-grid{display:grid;grid-template-columns:repeat(2,minmax(190px,1fr));gap:12px}.prop{background:rgba(0,0,0,.12);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:12px}.prop strong{display:block;margin-bottom:5px}
+.dash{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}.dash-card{padding:14px;border-radius:18px}.metric{font-size:28px;font-weight:900;margin:4px 0}
+.log{height:300px;overflow:auto;padding:14px;background:#020814;color:#88ffbe;font-family:Consolas,monospace;white-space:pre-wrap;border-radius:18px}
+.attack-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.explain{padding:16px;line-height:1.6}
+.events{margin-top:14px}.event{display:grid;grid-template-columns:72px 1fr auto;gap:10px;align-items:center;padding:10px;border-bottom:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06)}.event:first-child{border-radius:14px 14px 0 0}.event:last-child{border-radius:0 0 14px 14px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.52);display:flex;align-items:center;justify-content:center;padding:18px;z-index:120}.modal-card{width:min(100%,720px);max-height:92vh;overflow:auto;padding:20px}.modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:14px}
+.arrow{position:fixed;z-index:130;width:0;height:0;border-left:17px solid transparent;border-right:17px solid transparent;border-top:32px solid red;filter:drop-shadow(0 0 12px rgba(255,0,0,.8));animation:bounce 1s infinite}@keyframes bounce{50%{transform:translateY(10px)}}
+#guideText{position:fixed;z-index:131;bottom:16px;left:50%;transform:translateX(-50%);max-width:min(92%,900px);background:rgba(10,20,40,.95);border:1px solid var(--line);padding:14px 18px;border-radius:18px}
+.kv{display:grid;grid-template-columns:160px 1fr;gap:7px 10px}
+@media(max-width:1160px){body{overflow:auto}.main{height:auto;min-height:100vh}.workspace{grid-template-columns:1fr;overflow:visible}.left,.right{overflow:visible}.left{border-right:0;border-bottom:1px solid rgba(255,255,255,.18)}.tree{max-height:320px}}
+@media(max-width:820px){.hero{grid-template-columns:1fr}.boot-content{padding:24px}.console-body{grid-template-columns:1fr}.tree{border-right:0;border-bottom:1px solid rgba(255,255,255,.16)}.attack-grid,.dash{grid-template-columns:1fr}.topbar{align-items:flex-start;flex-direction:column}.props-grid,.searchbar{grid-template-columns:1fr}.kv{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div id="boot">
+  <div class="boot-card">
+    <div class="winbar"><strong>Active Directory Defensive Lab</strong><div class="dots"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div></div></div>
+    <div class="boot-content">
+      <div class="hero">
+        <div>
+          <h1>Be Safe AD Lab 2026</h1>
+          <p>Console navegável inspirado no Active Directory Users and Computers, com OUs, containers, usuários, grupos, computadores, GPOs, propriedades, busca, ações administrativas, eventos e simulação controlada de ataque com efeitos visíveis no AD fictício.</p>
+          <div class="card">
+            <strong>Nome para o certificado</strong>
+            <input id="studentName" placeholder="Ex: Mariana BS"/>
+            <button class="btn" style="margin-top:14px" onclick="startLab()">Entrar no domínio</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Incluído no lab</h3>
+          <ul>
+            <li>Árvore do domínio com Builtin, Computers, Domain Controllers, Users, OUs e GPOs.</li>
+            <li>Usuários, grupos, computadores, contas de serviço e objetos desabilitados.</li>
+            <li>Propriedades com abas General, Account, Member Of, Delegation, GPO e Security.</li>
+            <li>Criação, exclusão lógica, disable/enable, reset de senha, unlock, mover objeto e vínculo de GPO.</li>
+            <li>Simulação segura: enumeração, password spray, alteração indevida de grupo, conta suspeita e contenção.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="app" class="main hidden">
+  <div class="topbar">
+    <div class="brand"><div class="logo">AD</div><div>Active Directory Users and Computers<br><span class="small">corp.besafe.local · forest: besafe.local</span></div></div>
+    <div>Aluno(a): <strong id="userLabel"></strong></div>
+  </div>
+
+  <div class="workspace">
+    <div class="left">
+      <div class="title"><h2>AD Console navegável</h2><span class="badge" id="riskBadge">Postura: Normal</span></div>
+
+      <div class="dash">
+        <div class="dash-card"><span class="small">Usuários</span><div class="metric" id="mUsers">0</div></div>
+        <div class="dash-card"><span class="small">Grupos</span><div class="metric" id="mGroups">0</div></div>
+        <div class="dash-card"><span class="small">Computadores</span><div class="metric" id="mComputers">0</div></div>
+        <div class="dash-card"><span class="small">Alertas</span><div class="metric" id="mAlerts">0</div></div>
+      </div>
+
+      <div class="console" id="tourConsole">
+        <div class="console-head"><div class="dots"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div></div><strong>dsa.msc</strong><span class="small">Active Directory Users and Computers</span></div>
+        <div class="console-body">
+          <div class="tree" id="tree"></div>
+          <div class="details">
+            <div class="toolbar">
+              <button class="btn secondary" onclick="openCreate('user')">Novo usuário</button>
+              <button class="btn secondary" onclick="openCreate('group')">Novo grupo</button>
+              <button class="btn secondary" onclick="openCreate('computer')">Novo computador</button>
+              <button class="btn secondary" onclick="openCreate('ou')">Nova OU</button>
+              <button class="btn secondary" onclick="editSelected()">Editar</button>
+              <button class="btn secondary" onclick="moveSelected()">Mover</button>
+              <button class="btn secondary" onclick="manageMembership()">Membros</button>
+              <button class="btn secondary" onclick="toggleEnableSelected()">Enable/Disable</button>
+              <button class="btn secondary" onclick="unlockSelected()">Unlock</button>
+              <button class="btn secondary" onclick="resetPassword()">Reset senha</button>
+              <button class="btn danger" onclick="deleteSelected()">Excluir</button>
+            </div>
+
+            <div class="searchbar">
+              <input id="searchInput" placeholder="Buscar por nome, sAMAccountName, grupo, OU..." oninput="renderView()">
+              <select id="typeFilter" onchange="renderView()">
+                <option value="all">Todos os tipos</option><option value="user">Usuários</option><option value="group">Grupos</option><option value="computer">Computadores</option><option value="gpo">GPOs</option>
+              </select>
+              <button class="btn secondary" onclick="clearSearch()">Limpar</button>
+            </div>
+
+            <h3 id="viewTitle">corp.besafe.local</h3>
+            <p id="viewDesc" class="small">Selecione uma OU, container, usuário, grupo, computador ou GPO.</p>
+            <div class="table-wrap" id="tableArea"></div>
+            <div class="object-card" id="objectCard"><strong>Propriedades</strong><p class="small">Clique em um objeto para abrir detalhes.</p></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="events">
+        <div class="title" style="margin-top:14px"><h3>Security Log / SIEM</h3><span class="badge">Eventos vivos</span></div>
+        <div id="eventsList"></div>
+      </div>
+    </div>
+
+    <div class="right">
+      <div class="title"><h2>Atacante controlado</h2><span class="badge">Simulação educacional</span></div>
+      <div class="log" id="terminal">Microsoft Windows [Version 11.0.26100]
+(c) Microsoft Corporation.
+
+PS C:\Lab></div>
+
+      <div class="attack-grid">
+        <button class="btn" id="tourEnum" onclick="attackEnum()">1. Enumerar AD</button>
+        <button class="btn" id="tourSpray" onclick="attackSpray()">2. Password spray</button>
+        <button class="btn" id="tourGroup" onclick="attackGroupAbuse()">3. Abuso de grupo</button>
+        <button class="btn" onclick="attackPersistence()">4. Conta suspeita</button>
+        <button class="btn secondary" onclick="defenderContain()">Resposta: conter</button>
+        <button class="btn secondary" onclick="defenderHarden()">Resposta: hardening</button>
+      </div>
+
+      <div class="explain" id="explain">
+        <strong>Objetivo:</strong><br><br>
+        Executar uma cadeia simulada com comandos reais de administração/validação em Windows e Active Directory. Nada sai do navegador; os efeitos aparecem apenas neste AD fictício: usuários bloqueados, grupos alterados, objetos criados, eventos e postura.
+      </div>
+
+      <button class="btn" id="finishBtn" disabled style="margin-top:14px;width:100%" onclick="finishLab()">Baixar certificado PNG</button>
+    </div>
+  </div>
+</div>
+
+<div id="modal" class="modal hidden"></div>
+<div id="guideText" class="hidden"></div>
+
+<script>
+let selected={type:"domain",id:"root"};
+let done={enum:false,spray:false,group:false,contain:false,hardening:false};
+let seq=1000;
+
+const db={
+ domain:"corp.besafe.local",
+ forest:"besafe.local",
+ functional:"Windows Server 2025/2026 lab mode",
+ containers:[
+  {id:"builtin",name:"Builtin",type:"container",parent:"root",dn:"CN=Builtin,DC=corp,DC=besafe,DC=local"},
+  {id:"computers",name:"Computers",type:"container",parent:"root",dn:"CN=Computers,DC=corp,DC=besafe,DC=local"},
+  {id:"domaincontrollers",name:"Domain Controllers",type:"ou",parent:"root",dn:"OU=Domain Controllers,DC=corp,DC=besafe,DC=local"},
+  {id:"users",name:"Users",type:"container",parent:"root",dn:"CN=Users,DC=corp,DC=besafe,DC=local"},
+  {id:"gpos",name:"Group Policy Objects",type:"container",parent:"root",dn:"CN=Policies,CN=System,DC=corp,DC=besafe,DC=local"},
+  {id:"recyclebin",name:"Deleted Objects",type:"container",parent:"root",dn:"CN=Deleted Objects,DC=corp,DC=besafe,DC=local"}
+ ],
+ ous:[
+  {id:"ou-tier0",name:"Tier 0 - Identity",parent:"root",owner:"Identity Team",gpos:["gpo-admin"],dn:"OU=Tier 0 - Identity,DC=corp,DC=besafe,DC=local"},
+  {id:"ou-tier1",name:"Tier 1 - Servers",parent:"root",owner:"Infra Team",gpos:["gpo-server"],dn:"OU=Tier 1 - Servers,DC=corp,DC=besafe,DC=local"},
+  {id:"ou-tier2",name:"Tier 2 - Workstations",parent:"root",owner:"Endpoint Team",gpos:["gpo-work"],dn:"OU=Tier 2 - Workstations,DC=corp,DC=besafe,DC=local"},
+  {id:"ou-fin",name:"Financeiro",parent:"root",owner:"Business Finance",gpos:["gpo-fin"],dn:"OU=Financeiro,DC=corp,DC=besafe,DC=local"},
+  {id:"ou-rh",name:"RH",parent:"root",owner:"People Team",gpos:["gpo-work"],dn:"OU=RH,DC=corp,DC=besafe,DC=local"},
+  {id:"ou-svc",name:"Service Accounts",parent:"ou-tier0",owner:"Identity Team",gpos:["gpo-admin"],dn:"OU=Service Accounts,OU=Tier 0 - Identity,DC=corp,DC=besafe,DC=local"},
+  {id:"ou-disabled",name:"Disabled Accounts",parent:"root",owner:"SOC",gpos:[],dn:"OU=Disabled Accounts,DC=corp,DC=besafe,DC=local"}
+ ],
+ users:[
+  {id:"u1",type:"user",sam:"m.silva",upn:"m.silva@corp.besafe.local",name:"Marina Silva",ou:"ou-fin",enabled:true,locked:false,groups:["Financeiro"],last:"4624 Logon OK",badPwd:0,delegation:"Not trusted",admin:false,desc:"Analista financeiro"},
+  {id:"u2",type:"user",sam:"j.santos",upn:"j.santos@corp.besafe.local",name:"João Santos",ou:"ou-tier0",enabled:true,locked:false,groups:["Domain Admins","Helpdesk"],last:"4769 Kerberos",badPwd:0,delegation:"Not trusted",admin:true,desc:"Administrador de identidade"},
+  {id:"u3",type:"user",sam:"a.costa",upn:"a.costa@corp.besafe.local",name:"Ana Costa",ou:"ou-rh",enabled:true,locked:false,groups:["Domain Users","RH"],last:"4624 Logon OK",badPwd:0,delegation:"Not trusted",admin:false,desc:"People operations"},
+  {id:"u4",type:"user",sam:"svc_backup",upn:"svc_backup@corp.besafe.local",name:"Service Backup",ou:"ou-svc",enabled:true,locked:false,groups:["Backup Operators"],last:"4769 Kerberos",badPwd:0,delegation:"Constrained",admin:false,desc:"Conta de serviço"},
+  {id:"u5",type:"user",sam:"temp.user",upn:"temp.user@corp.besafe.local",name:"Temp User",ou:"users",enabled:true,locked:false,groups:["Domain Users"],last:"Never",badPwd:0,delegation:"Not trusted",admin:false,desc:"Conta temporária"}
+ ],
+ computers:[
+  {id:"c1",type:"computer",name:"DC01",dns:"dc01.corp.besafe.local",ou:"domaincontrollers",enabled:true,os:"Windows Server 2025",groups:["Domain Controllers"],last:"Directory replication OK"},
+  {id:"c2",type:"computer",name:"FS01",dns:"fs01.corp.besafe.local",ou:"ou-tier1",enabled:true,os:"Windows Server 2022",groups:["File Servers"],last:"4624 Machine logon"},
+  {id:"c3",type:"computer",name:"WKST-FIN-07",dns:"wkst-fin-07.corp.besafe.local",ou:"ou-tier2",enabled:true,os:"Windows 11 Enterprise",groups:["Domain Computers"],last:"4624 User logon"},
+  {id:"c4",type:"computer",name:"WKST-RED-01",dns:"wkst-red-01.corp.besafe.local",ou:"ou-tier2",enabled:true,os:"Windows 11 Enterprise",groups:["Domain Computers"],last:"Lab attacker workstation"}
+ ],
+ groups:[
+  {id:"g1",type:"group",name:"Domain Admins",scope:"Global",category:"Security",ou:"users",members:["j.santos"],desc:"Administradores do domínio"},
+  {id:"g2",type:"group",name:"Enterprise Admins",scope:"Universal",category:"Security",ou:"users",members:[],desc:"Administradores da floresta"},
+  {id:"g3",type:"group",name:"Helpdesk",scope:"Global",category:"Security",ou:"users",members:["j.santos"],desc:"Suporte técnico"},
+  {id:"g4",type:"group",name:"Financeiro",scope:"Global",category:"Security",ou:"users",members:["m.silva"],desc:"Acesso financeiro"},
+  {id:"g5",type:"group",name:"RH",scope:"Global",category:"Security",ou:"users",members:["a.costa"],desc:"Acesso RH"},
+  {id:"g6",type:"group",name:"Backup Operators",scope:"Builtin",category:"Security",ou:"builtin",members:["svc_backup"],desc:"Operadores de backup"},
+  {id:"g7",type:"group",name:"Domain Computers",scope:"Global",category:"Security",ou:"users",members:["DC01","FS01","WKST-FIN-07","WKST-RED-01"],desc:"Computadores do domínio"}
+ ],
+ gpos:[
+  {id:"gpo-default",type:"gpo",name:"Default Domain Policy",linkedTo:["root"],enforced:true,settings:["Password policy","Kerberos policy","Account lockout policy"],changed:"2026-05-10"},
+  {id:"gpo-admin",type:"gpo",name:"Tier0 Admin Baseline",linkedTo:["ou-tier0"],enforced:true,settings:["Deny interactive logon except PAW","Audit account management","Restrict local admins"],changed:"2026-05-12"},
+  {id:"gpo-server",type:"gpo",name:"Server Security Baseline",linkedTo:["ou-tier1"],enforced:false,settings:["Firewall enabled","PowerShell logging","Windows Defender"],changed:"2026-05-11"},
+  {id:"gpo-work",type:"gpo",name:"Workstation Security Baseline",linkedTo:["ou-tier2","ou-rh"],enforced:false,settings:["Screen lock","USB restrictions","EDR required"],changed:"2026-05-13"},
+  {id:"gpo-fin",type:"gpo",name:"Finance DLP Mapping",linkedTo:["ou-fin"],enforced:false,settings:["Block public sharing","Watermark reports","Macro restrictions"],changed:"2026-05-15"}
+ ],
+ deleted:[],
+ events:[
+  {id:4624,msg:"Successful logon: m.silva from WKST-FIN-07",sev:"low"},
+  {id:4769,msg:"Kerberos service ticket requested: svc_backup",sev:"low"},
+  {id:4738,msg:"User account changed: j.santos",sev:"medium"}
+ ]
+};
+
+function startLab(){
+ const name=document.getElementById("studentName").value.trim();
+ if(!name){alert("Digite seu nome.");return}
+ localStorage.setItem("ad_lab_name",name); document.getElementById("userLabel").innerText=name;
+ document.getElementById("boot").classList.add("hidden"); document.getElementById("app").classList.remove("hidden");
+ renderAll(); setTimeout(()=>showGuide("tourConsole","Console navegável: árvore do domínio, OUs, containers, objetos, propriedades, busca e ações."),350);
+}
+function allObjects(){
+ return [
+  ...db.users, ...db.computers, ...db.groups, ...db.gpos,
+  ...db.ous.map(o=>({...o,type:"ou"})),
+  ...db.containers.map(o=>({...o,type:o.type||"container"})),
+  ...db.deleted.map(o=>({...o,deleted:true}))
+ ];
+}
+function containerName(id){return (db.ous.find(x=>x.id===id)||db.containers.find(x=>x.id===id)||{name:id}).name}
+function renderAll(){renderTree();renderView();renderEvents();metrics();checkFinish()}
+function metrics(){
+ document.getElementById("mUsers").innerText=db.users.length;
+ document.getElementById("mGroups").innerText=db.groups.length;
+ document.getElementById("mComputers").innerText=db.computers.length;
+ document.getElementById("mAlerts").innerText=db.events.filter(e=>e.sev==="high").length;
+}
+function renderTree(){
+ const t=document.getElementById("tree");
+ let html=`<div class="node ${selected.type==='domain'?'active':''}" onclick="selectObj('domain','root')"><span class="twisty">▾</span><span class="ico">🌐</span>${db.domain}</div>`;
+ db.containers.filter(c=>c.id!=="recyclebin").forEach(c=>{
+  html+=`<div class="node child ${selected.id===c.id?'active':''}" onclick="selectObj('${c.type}','${c.id}')"><span class="twisty">›</span><span class="ico">${c.id==='gpos'?'📜':c.id==='computers'?'💻':c.id==='domaincontrollers'?'🖥️':c.id==='builtin'?'📦':'📁'}</span>${c.name}</div>`;
+ });
+ db.ous.filter(o=>o.parent==="root").forEach(ou=>{
+  html+=ouNode(ou,"child");
+  db.ous.filter(x=>x.parent===ou.id).forEach(sub=>html+=ouNode(sub,"child2"));
+ });
+ html+=`<div class="node child ${selected.id==='recyclebin'?'active':''}" onclick="selectObj('container','recyclebin')"><span class="twisty">›</span><span class="ico">🗑️</span>Deleted Objects</div>`;
+ t.innerHTML=html;
+}
+function ouNode(ou,cls){return `<div class="node ${cls} ${selected.id===ou.id?'active':''}" onclick="selectObj('ou','${ou.id}')"><span class="twisty">›</span><span class="ico">📁</span>${ou.name}</div>`}
+function selectObj(type,id){selected={type,id};renderAll()}
+function clearSearch(){document.getElementById("searchInput").value="";document.getElementById("typeFilter").value="all";renderView()}
+function filterObjects(list){
+ const q=document.getElementById("searchInput")?.value?.toLowerCase()||"";
+ const f=document.getElementById("typeFilter")?.value||"all";
+ return list.filter(o=>{
+  if(f!=="all"&&o.type!==f)return false;
+  if(!q)return true;
+  return JSON.stringify(o).toLowerCase().includes(q);
+ });
+}
+function currentList(){
+ if(selected.type==="domain")return allObjects().filter(o=>!o.deleted && !["container"].includes(o.type));
+ if(selected.type==="ou")return [...db.users,...db.computers,...db.groups].filter(o=>o.ou===selected.id);
+ if(selected.type==="container"){
+  if(selected.id==="recyclebin")return db.deleted;
+  return [...db.users,...db.computers,...db.groups,...db.gpos].filter(o=>o.ou===selected.id || (selected.id==="gpos"&&o.type==="gpo"));
+ }
+ if(["user","group","computer","gpo"].includes(selected.type))return [findObj(selected.type,selected.id)].filter(Boolean);
+ return allObjects();
+}
+function findObj(type,id){
+ if(type==="user")return db.users.find(x=>x.id===id);
+ if(type==="group")return db.groups.find(x=>x.id===id);
+ if(type==="computer")return db.computers.find(x=>x.id===id);
+ if(type==="gpo")return db.gpos.find(x=>x.id===id);
+ if(type==="ou")return db.ous.find(x=>x.id===id);
+ if(type==="container")return db.containers.find(x=>x.id===id);
+}
+function renderView(){
+ const title=document.getElementById("viewTitle"),desc=document.getElementById("viewDesc"),area=document.getElementById("tableArea");
+ let obj=findObj(selected.type,selected.id);
+ if(selected.type==="domain"){title.innerText=db.domain;desc.innerText=`Forest: ${db.forest} · Functional level: ${db.functional}`;objectDomain()}
+ else if(obj){title.innerText=obj.name||obj.sam;desc.innerText=obj.dn||obj.desc||obj.dns||"";renderProps(obj)}
+ const list=filterObjects(currentList());
+ area.innerHTML=objectsTable(list);
+}
+function objectsTable(list){
+ if(!list.length)return `<table><tbody><tr><td>Nenhum objeto encontrado.</td></tr></tbody></table>`;
+ const rows=list.map(o=>{
+  let icon=o.type==="user"?"👤":o.type==="group"?"👥":o.type==="computer"?"💻":o.type==="gpo"?"📜":o.type==="ou"?"📁":"📦";
+  let name=o.name||o.sam, loc=containerName(o.ou||o.parent||"root");
+  let status=o.deleted?"Deleted":(o.enabled===false?"Disabled":(o.locked?"Locked":"Enabled/OK"));
+  let light=o.deleted||o.enabled===false?"bad":o.locked?"warn":"";
+  let detail=o.type==="user"?(o.groups||[]).join(", "):o.type==="group"?`${o.category} / ${o.scope}`:o.type==="computer"?o.os:o.type==="gpo"?`Links: ${o.linkedTo.map(containerName).join(", ")}`:o.owner||o.dn||"";
+  return `<tr onclick="selectObj('${o.type}','${o.id}')"><td>${icon} ${name}</td><td>${o.type}</td><td>${loc}</td><td><span class="status"><i class="light ${light}"></i>${status}</span></td><td>${detail}</td><td>${o.last||o.changed||""}</td></tr>`;
+ }).join("");
+ return `<table><thead><tr><th>Nome</th><th>Tipo</th><th>Local</th><th>Status</th><th>Detalhes</th><th>Última alteração/evento</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+function renderProps(o){
+ if(o.type==="user")return renderUserProps(o);
+ if(o.type==="group")return renderGroupProps(o);
+ if(o.type==="computer")return renderComputerProps(o);
+ if(o.type==="gpo")return renderGpoProps(o);
+ if(o.type==="ou")return renderOuProps(o);
+ objectDefault();
+}
+function objectDomain(){document.getElementById("objectCard").innerHTML=`<div class="tabs"><span class="tab active">Domain</span><span class="tab">Trusts</span><span class="tab">Auditing</span></div><div class="props-grid"><div class="prop"><strong>Domain</strong>${db.domain}</div><div class="prop"><strong>Forest</strong>${db.forest}</div><div class="prop"><strong>Objects</strong>${allObjects().length}</div><div class="prop"><strong>GPOs</strong>${db.gpos.length}</div></div>`}
+function objectDefault(){document.getElementById("objectCard").innerHTML=`<strong>Propriedades</strong><p class="small">Clique em um objeto para abrir General, Account, Member Of, GPO e Security.</p>`}
+function renderUserProps(u){document.getElementById("objectCard").innerHTML=`<div class="tabs"><span class="tab active">General</span><span class="tab">Account</span><span class="tab">Member Of</span><span class="tab">Delegation</span><span class="tab">Security</span></div><div class="props-grid"><div class="prop"><strong>Display name</strong>${u.name}</div><div class="prop"><strong>sAMAccountName</strong>${u.sam}</div><div class="prop"><strong>UPN</strong>${u.upn}</div><div class="prop"><strong>Status</strong>${u.enabled?u.locked?"Locked":"Enabled":"Disabled"}</div><div class="prop"><strong>Bad password count</strong>${u.badPwd}</div><div class="prop"><strong>Member Of</strong>${u.groups.join(", ")}</div><div class="prop"><strong>Delegation</strong>${u.delegation}</div><div class="prop"><strong>Description</strong>${u.desc}</div></div>`}
+function renderGroupProps(g){document.getElementById("objectCard").innerHTML=`<div class="tabs"><span class="tab active">General</span><span class="tab">Members</span><span class="tab">Managed By</span><span class="tab">Security</span></div><div class="props-grid"><div class="prop"><strong>Group name</strong>${g.name}</div><div class="prop"><strong>Scope</strong>${g.scope}</div><div class="prop"><strong>Category</strong>${g.category}</div><div class="prop"><strong>Members</strong>${g.members.join(", ")||"-"}</div><div class="prop"><strong>Risk</strong>${g.name.includes("Admin")?"Crítico":"Moderado"}</div><div class="prop"><strong>Description</strong>${g.desc}</div></div>`}
+function renderComputerProps(c){document.getElementById("objectCard").innerHTML=`<div class="tabs"><span class="tab active">General</span><span class="tab">Operating System</span><span class="tab">Member Of</span><span class="tab">Delegation</span></div><div class="props-grid"><div class="prop"><strong>Computer</strong>${c.name}</div><div class="prop"><strong>DNS</strong>${c.dns}</div><div class="prop"><strong>OS</strong>${c.os}</div><div class="prop"><strong>Status</strong>${c.enabled?"Enabled":"Disabled"}</div><div class="prop"><strong>Member Of</strong>${c.groups.join(", ")}</div><div class="prop"><strong>Last</strong>${c.last}</div></div>`}
+function renderGpoProps(g){document.getElementById("objectCard").innerHTML=`<div class="tabs"><span class="tab active">Scope</span><span class="tab">Details</span><span class="tab">Settings</span><span class="tab">Delegation</span></div><div class="props-grid"><div class="prop"><strong>GPO</strong>${g.name}</div><div class="prop"><strong>Linked to</strong>${g.linkedTo.map(containerName).join(", ")}</div><div class="prop"><strong>Enforced</strong>${g.enforced?"Yes":"No"}</div><div class="prop"><strong>Changed</strong>${g.changed}</div><div class="prop" style="grid-column:1/-1"><strong>Settings</strong>${g.settings.join(" · ")}</div></div><div class="toolbar" style="margin-top:12px"><button class="btn secondary" onclick="linkGpoPrompt('${g.id}')">Linkar a OU</button><button class="btn secondary" onclick="toggleGpoEnforced('${g.id}')">Alternar enforced</button></div>`}
+function renderOuProps(o){document.getElementById("objectCard").innerHTML=`<div class="tabs"><span class="tab active">General</span><span class="tab">Group Policy</span><span class="tab">Managed By</span><span class="tab">Security</span></div><div class="props-grid"><div class="prop"><strong>OU</strong>${o.name}</div><div class="prop"><strong>Owner</strong>${o.owner}</div><div class="prop"><strong>Distinguished Name</strong>${o.dn}</div><div class="prop"><strong>Linked GPOs</strong>${o.gpos.map(id=>db.gpos.find(g=>g.id===id)?.name).filter(Boolean).join(", ")||"-"}</div></div>`}
+function renderEvents(){document.getElementById("eventsList").innerHTML=db.events.slice().reverse().map(e=>`<div class="event"><strong>${e.id}</strong><span>${e.msg}</span><span class="status"><i class="light ${e.sev==="high"?"bad":e.sev==="medium"?"warn":""}"></i>${e.sev}</span></div>`).join("")}
+function addEvent(id,msg,sev="medium"){db.events.push({id,msg,sev});if(db.events.length>18)db.events.shift();renderEvents();metrics()}
+function append(text){const term=document.getElementById("terminal");term.innerHTML+="\n"+text;term.scrollTop=term.scrollHeight}
+function explain(html){document.getElementById("explain").innerHTML=html}
+function setRisk(txt,sev){const b=document.getElementById("riskBadge");b.innerText=txt;b.style.borderColor=sev==="high"?"rgba(255,85,119,.75)":sev==="medium"?"rgba(255,209,90,.75)":"rgba(126,231,255,.45)"}
+
+function attackEnum(){
+ append(`
+PS C:\\Lab> nltest /dclist:corp.besafe.local
+Get list of DCs in domain 'corp.besafe.local'
+    dc01.corp.besafe.local [PDC] [DS] Site: Default-First-Site-Name
+
+PS C:\\Lab> net user /domain
+Administrador
+krbtgt
+m.silva
+j.santos
+a.costa
+svc_backup
+temp.user
+
+PS C:\\Lab> net group "Domain Admins" /domain
+Members
+-------------------------------------------------------------------------------
+j.santos
+
+PS C:\\Lab> Get-ADUser -Filter * -Properties Enabled,LockedOut | Select Name,SamAccountName,Enabled,LockedOut`);
+ addEvent(4662,"Directory object enumeration observed from WKST-RED-01","medium");
+ addEvent(4798,"Local group membership was enumerated by corp\\analista_redteam","medium");
+ explain(`<strong>Efeito no AD:</strong><br>Não altera objetos, mas gera telemetria de reconhecimento. A árvore e os objetos continuam iguais; o SIEM registra enumeração.<br><br><strong>Comandos reais:</strong> <code>nltest /dclist</code>, <code>net user /domain</code>, <code>net group /domain</code>, <code>Get-ADUser</code>.`);
+ done.enum=true; setRisk("Postura: Reconhecimento detectado","medium"); renderAll(); showGuide("tourSpray","Agora o password spray controlado vai gerar falhas, badPwdCount e bloqueio de conta.");
+}
+function attackSpray(){
+ append(`
+PS C:\\Lab> foreach($u in Get-Content .\\users.txt){ cmd /c "net use \\\\dc01\\IPC$ /user:corp\\$u Winter2026!" }
+
+System error 1326 has occurred.
+The user name or password is incorrect.
+
+System error 1326 has occurred.
+The user name or password is incorrect.
+
+System error 1909 has occurred.
+The referenced account is currently locked out and may not be logged on to.`);
+ ["m.silva","a.costa","temp.user"].forEach(sam=>{const u=db.users.find(x=>x.sam===sam);u.badPwd+=3;u.last="4625 Failed logon"});
+ const locked=db.users.find(x=>x.sam==="temp.user"); locked.locked=true; locked.last="4740 Account locked out";
+ addEvent(4625,"Failed logon burst from WKST-RED-01 against multiple users","high");
+ addEvent(4740,"A user account was locked out: temp.user","high");
+ explain(`<strong>Efeito no AD:</strong><br><code>temp.user</code> ficou bloqueado e as contas-alvo tiveram badPwdCount aumentado.<br><br><strong>Detecção:</strong> 4625 para falhas de logon e 4740 para conta bloqueada.`);
+ done.spray=true; setRisk("Postura: Password spray detectado","high"); renderAll(); selectObj("user",locked.id); showGuide("tourGroup","Agora uma alteração indevida em grupo privilegiado vai aparecer no AD.");
+}
+function attackGroupAbuse(){
+ append(`
+PS C:\\Lab> Add-ADGroupMember -Identity "Domain Admins" -Members "m.silva"
+
+PS C:\\Lab> net group "Domain Admins" /domain
+Members
+-------------------------------------------------------------------------------
+j.santos
+m.silva
+The command completed successfully.`);
+ const g=db.groups.find(x=>x.name==="Domain Admins"); if(!g.members.includes("m.silva"))g.members.push("m.silva");
+ const u=db.users.find(x=>x.sam==="m.silva"); if(!u.groups.includes("Domain Admins"))u.groups.push("Domain Admins"); u.admin=true; u.last="4728 Added to privileged group";
+ addEvent(4728,"A member was added to a security-enabled global group: m.silva -> Domain Admins","high");
+ addEvent(4738,"User account changed: m.silva","medium");
+ explain(`<strong>Efeito no AD:</strong><br><code>m.silva</code> entrou em <code>Domain Admins</code>. As propriedades do usuário e do grupo foram alteradas.<br><br><strong>Defesa:</strong> alterações em grupos privilegiados devem gerar alerta imediato e validação de autorização.`);
+ done.group=true; setRisk("Postura: Privilégio alterado","high"); renderAll(); selectObj("group",g.id); showGuide("tourConsole","Veja o console: Domain Admins agora tem um novo membro, e o SIEM registrou 4728.");
+}
+function attackPersistence(){
+ append(`
+PS C:\\Lab> New-ADUser -Name "svc_sync" -SamAccountName "svc_sync" -Enabled $true
+PS C:\\Lab> Add-ADGroupMember -Identity "Backup Operators" -Members "svc_sync"`);
+ db.users.push({id:"u"+Date.now(),type:"user",sam:"svc_sync",upn:"svc_sync@corp.besafe.local",name:"Service Sync",ou:"ou-svc",enabled:true,locked:false,groups:["Backup Operators"],last:"4720 User created",badPwd:0,delegation:"Not trusted",admin:false,desc:"Conta suspeita criada no lab"});
+ db.groups.find(g=>g.name==="Backup Operators").members.push("svc_sync");
+ addEvent(4720,"A user account was created: svc_sync","high"); addEvent(4728,"svc_sync added to Backup Operators","high");
+ explain(`<strong>Efeito no AD:</strong><br>Conta de serviço suspeita criada em Service Accounts e adicionada a Backup Operators.`);
+ setRisk("Postura: Persistência suspeita","high"); renderAll(); selectObj("ou","ou-svc");
+}
+function defenderContain(){
+ append(`
+PS C:\\Lab> Remove-ADGroupMember -Identity "Domain Admins" -Members "m.silva" -Confirm:$false
+PS C:\\Lab> Disable-ADAccount -Identity "temp.user"
+PS C:\\Lab> Search-ADAccount -LockedOut | Unlock-ADAccount`);
+ const g=db.groups.find(x=>x.name==="Domain Admins"); g.members=g.members.filter(x=>x!=="m.silva");
+ const u=db.users.find(x=>x.sam==="m.silva"); u.groups=u.groups.filter(x=>x!=="Domain Admins"); u.admin=false; u.last="4729 Removed from privileged group";
+ const temp=db.users.find(x=>x.sam==="temp.user"); temp.enabled=false; temp.locked=false; temp.ou="ou-disabled"; temp.last="4725 Account disabled";
+ addEvent(4729,"A member was removed from Domain Admins: m.silva","medium"); addEvent(4725,"A user account was disabled: temp.user","medium");
+ explain(`<strong>Contenção aplicada:</strong><br>Privilégio indevido removido, conta afetada desabilitada e movida para Disabled Accounts.`);
+ done.contain=true; setRisk("Postura: Contenção aplicada","medium"); renderAll(); selectObj("ou","ou-disabled");
+}
+function defenderHarden(){
+ append(`
+PS C:\\Lab> Set-ADDefaultDomainPasswordPolicy -Identity corp.besafe.local -LockoutThreshold 5
+PS C:\\Lab> auditpol /set /subcategory:"User Account Management" /success:enable /failure:enable
+PS C:\\Lab> Get-ADGroupMember "Domain Admins"`);
+ addEvent(4719,"System audit policy was changed: Account Management auditing enabled","medium");
+ const gpo=db.gpos.find(g=>g.id==="gpo-default"); if(!gpo.settings.includes("LockoutThreshold=5"))gpo.settings.push("LockoutThreshold=5");
+ done.hardening=true; explain(`<strong>Hardening aplicado:</strong><br>Política de bloqueio revisada, auditoria de Account Management habilitada e revisão de grupos privilegiados executada.`);
+ renderAll(); checkFinish();
+}
+function openCreate(type){
+ const modal=document.getElementById("modal");
+ let title=type==="user"?"Novo usuário":type==="group"?"Novo grupo":type==="computer"?"Novo computador":"Nova OU";
+ const currentOu = selected.type==="ou" ? selected.id : "users";
+ const locations = [...db.ous,...db.containers].filter(x=>!["gpos","recyclebin"].includes(x.id));
+ modal.classList.remove("hidden");
+ modal.innerHTML=`<div class="modal-card">
+  <h3>${title}</h3>
+  <p class="small">Preencha os campos e clique em criar. O objeto aparece imediatamente no console, nos eventos e nas métricas.</p>
+  <label>Nome de exibição</label>
+  <input id="newName" placeholder="${title}">
+  ${type==="user" ? `<label>sAMAccountName opcional</label><input id="newSam" placeholder="ex: m.silva">` : ""}
+  ${type==="group" ? `<label>Escopo</label><select id="newScope"><option>Global</option><option>Universal</option><option>Domain Local</option></select><label>Categoria</label><select id="newCategory"><option>Security</option><option>Distribution</option></select>` : ""}
+  ${type==="computer" ? `<label>Sistema Operacional</label><input id="newOs" value="Windows 11 Enterprise">` : ""}
+  <label>Local / OU / Container</label>
+  <select id="newOu">${locations.map(x=>`<option value="${x.id}" ${x.id===currentOu?"selected":""}>${x.name}</option>`).join("")}</select>
+  <label>Descrição</label>
+  <textarea id="newDesc" placeholder="Descrição administrativa do objeto"></textarea>
+  <div class="modal-actions">
+    <button class="btn secondary" onclick="closeModal()">Cancelar</button>
+    <button class="btn" onclick="createObject('${type}')">Criar</button>
+  </div>
+ </div>`;
+ setTimeout(()=>document.getElementById("newName").focus(),80);
+}
+function slugSam(name){
+ return name.toLowerCase()
+  .normalize("NFD")
+  .replace(/[\u0300-\u036f]/g,"")
+  .replace(/[^a-z0-9]+/g,".")
+  .replace(/^\.+|\.+$/g,"");
+}
+function createObject(type){
+ const nameEl=document.getElementById("newName");
+ const name=nameEl ? nameEl.value.trim() : "";
+ if(!name){alert("Informe o nome.");return}
+ const ou=document.getElementById("newOu").value;
+ const desc=document.getElementById("newDesc").value.trim();
+ let created=null;
+
+ if(type==="user"){
+   const manualSam=(document.getElementById("newSam")?.value||"").trim();
+   let sam=manualSam || slugSam(name);
+   if(db.users.some(u=>u.sam.toLowerCase()===sam.toLowerCase())){
+     sam=sam+"."+Math.floor(Math.random()*900+100);
+   }
+   created={id:"u"+Date.now(),type:"user",sam,upn:sam+"@corp.besafe.local",name,ou,enabled:true,locked:false,groups:["Domain Users"],last:"4720 User created",badPwd:0,delegation:"Not trusted",admin:false,desc};
+   db.users.push(created);
+   addEvent(4720,"A user account was created: "+sam,"medium");
+   append(`\nPS C:\\Lab> New-ADUser -Name "${name}" -SamAccountName "${sam}" -UserPrincipalName "${created.upn}" -Enabled $true\nSUCCESS: usuário criado em ${containerName(ou)}.`);
+ }
+ if(type==="group"){
+   const scope=document.getElementById("newScope").value;
+   const category=document.getElementById("newCategory").value;
+   created={id:"g"+Date.now(),type:"group",name,scope,category,ou,members:[],desc};
+   db.groups.push(created);
+   addEvent(4737,"Security-enabled group created/changed: "+name,"medium");
+   append(`\nPS C:\\Lab> New-ADGroup -Name "${name}" -GroupScope "${scope}" -GroupCategory "${category}"\nSUCCESS: grupo criado em ${containerName(ou)}.`);
+ }
+ if(type==="computer"){
+   const os=document.getElementById("newOs").value.trim()||"Windows 11 Enterprise";
+   created={id:"c"+Date.now(),type:"computer",name:name.toUpperCase(),dns:slugSam(name)+".corp.besafe.local",ou,enabled:true,os,groups:["Domain Computers"],last:"4741 Computer account created"};
+   db.computers.push(created);
+   const domainComputers=db.groups.find(g=>g.name==="Domain Computers");
+   if(domainComputers && !domainComputers.members.includes(created.name)) domainComputers.members.push(created.name);
+   addEvent(4741,"A computer account was created: "+created.name,"medium");
+   append(`\nPS C:\\Lab> New-ADComputer -Name "${created.name}" -SamAccountName "${created.name}$"\nSUCCESS: computador criado em ${containerName(ou)}.`);
+ }
+ if(type==="ou"){
+   const id="ou-"+slugSam(name)+"-"+Date.now();
+   created={id,type:"ou",name,parent:"root",owner:desc||"Unassigned",gpos:[],dn:"OU="+name+",DC=corp,DC=besafe,DC=local"};
+   db.ous.push(created);
+   addEvent(5137,"Directory service object was created: OU="+name,"medium");
+   append(`\nPS C:\\Lab> New-ADOrganizationalUnit -Name "${name}" -Path "DC=corp,DC=besafe,DC=local"\nSUCCESS: OU criada.`);
+ }
+
+ closeModal();
+ if(created){ selected={type:created.type,id:created.id}; }
+ renderAll();
+}
+function closeModal(){document.getElementById("modal").classList.add("hidden");document.getElementById("modal").innerHTML=""}
+function toggleEnableSelected(){
+ const o=findObj(selected.type,selected.id); if(!o||!["user","computer"].includes(o.type)){alert("Selecione usuário ou computador.");return}
+ o.enabled=!o.enabled; o.last=o.enabled?"4722 Account enabled":"4725 Account disabled"; addEvent(o.enabled?4722:4725,(o.enabled?"Account enabled: ":"Account disabled: ")+(o.sam||o.name),"medium"); renderAll();
+}
+function unlockSelected(){const o=findObj(selected.type,selected.id); if(!o||o.type!=="user"){alert("Selecione um usuário.");return} o.locked=false;o.badPwd=0;o.last="4767 Account unlocked"; addEvent(4767,"A user account was unlocked: "+o.sam,"medium"); renderAll()}
+function resetPassword(){const o=findObj(selected.type,selected.id); if(!o||o.type!=="user"){alert("Selecione um usuário.");return} o.badPwd=0;o.locked=false;o.last="4724 Password reset attempted"; addEvent(4724,"An attempt was made to reset an account password: "+o.sam,"medium"); renderAll()}
+function deleteSelected(){
+ const o=findObj(selected.type,selected.id); if(!o||["domain","container","ou"].includes(selected.type)){alert("Selecione usuário, grupo, computador ou GPO.");return}
+ if(!confirm("Excluir logicamente o objeto selecionado?"))return;
+ ["users","groups","computers","gpos"].forEach(k=>{const i=db[k].findIndex(x=>x.id===o.id);if(i>=0){db.deleted.push({...db[k][i],deleted:true});db[k].splice(i,1)}});
+ addEvent(5141,"Directory service object was deleted: "+(o.sam||o.name),"high"); selected={type:"container",id:"recyclebin"}; renderAll();
+}
+function linkGpoPrompt(id){const ouName=prompt("ID da OU para linkar GPO (ex: ou-fin, ou-tier2):","ou-fin"); if(!ouName)return; const g=db.gpos.find(x=>x.id===id); const ou=db.ous.find(o=>o.id===ouName); if(!ou){alert("OU não encontrada.");return} if(!g.linkedTo.includes(ou.id))g.linkedTo.push(ou.id); if(!ou.gpos.includes(g.id))ou.gpos.push(g.id); addEvent(5136,"GPO link modified: "+g.name+" -> "+ou.name,"medium"); renderAll()}
+function toggleGpoEnforced(id){const g=db.gpos.find(x=>x.id===id);g.enforced=!g.enforced;g.changed=new Date().toISOString().slice(0,10);addEvent(4739,"Domain policy/GPO setting changed: "+g.name,"medium");renderAll()}
+
+function editSelected(){
+ const o=findObj(selected.type,selected.id);
+ if(!o || !["user","group","computer","gpo","ou"].includes(o.type)){alert("Selecione um objeto editável.");return}
+ const modal=document.getElementById("modal");
+ modal.classList.remove("hidden");
+ modal.innerHTML=`<div class="modal-card">
+  <h3>Editar propriedades</h3>
+  <p class="small">As alterações são aplicadas no objeto selecionado e geram evento de auditoria.</p>
+  <label>Nome</label><input id="editName" value="${(o.name||o.sam||"").replaceAll('"','&quot;')}">
+  <label>Descrição / Observação</label><textarea id="editDesc">${(o.desc||o.owner||"").replaceAll("<","&lt;")}</textarea>
+  ${o.type==="user" ? `<label>UPN</label><input id="editUpn" value="${o.upn||""}"><label>Delegation</label><select id="editDelegation"><option ${o.delegation==="Not trusted"?"selected":""}>Not trusted</option><option ${o.delegation==="Constrained"?"selected":""}>Constrained</option><option ${o.delegation==="Unconstrained"?"selected":""}>Unconstrained</option></select>` : ""}
+  ${o.type==="computer" ? `<label>Sistema Operacional</label><input id="editOs" value="${o.os||""}">` : ""}
+  <div class="modal-actions">
+    <button class="btn secondary" onclick="closeModal()">Cancelar</button>
+    <button class="btn" onclick="saveEditSelected()">Salvar</button>
+  </div>
+ </div>`;
+}
+function saveEditSelected(){
+ const o=findObj(selected.type,selected.id);
+ if(!o)return;
+ const newName=document.getElementById("editName").value.trim();
+ if(newName) o.name = o.type==="computer" ? newName.toUpperCase() : newName;
+ if("desc" in o) o.desc=document.getElementById("editDesc").value.trim();
+ if("owner" in o) o.owner=document.getElementById("editDesc").value.trim()||o.owner;
+ if(o.type==="user"){
+   o.upn=document.getElementById("editUpn").value.trim()||o.upn;
+   o.delegation=document.getElementById("editDelegation").value;
+   o.last="4738 User account changed";
+   addEvent(4738,"User account changed: "+o.sam,"medium");
+   append(`\nPS C:\\Lab> Set-ADUser -Identity "${o.sam}" -Description "${o.desc||""}"\nSUCCESS: propriedades atualizadas.`);
+ } else if(o.type==="computer"){
+   o.os=document.getElementById("editOs").value.trim()||o.os;
+   o.last="4742 Computer account changed";
+   addEvent(4742,"Computer account changed: "+o.name,"medium");
+ } else if(o.type==="group"){
+   addEvent(4737,"Group changed: "+o.name,"medium");
+ } else if(o.type==="gpo"){
+   o.changed=new Date().toISOString().slice(0,10);
+   addEvent(4739,"GPO/domain policy changed: "+o.name,"medium");
+ } else if(o.type==="ou"){
+   addEvent(5136,"Directory service object modified: "+o.name,"medium");
+ }
+ closeModal(); renderAll();
+}
+function moveSelected(){
+ const o=findObj(selected.type,selected.id);
+ if(!o || !["user","group","computer"].includes(o.type)){alert("Selecione usuário, grupo ou computador para mover.");return}
+ const locations=[...db.ous,...db.containers].filter(x=>!["gpos","recyclebin"].includes(x.id));
+ const modal=document.getElementById("modal");
+ modal.classList.remove("hidden");
+ modal.innerHTML=`<div class="modal-card">
+  <h3>Mover objeto</h3>
+  <p class="small">Objeto: <strong>${o.name||o.sam}</strong></p>
+  <label>Novo local</label>
+  <select id="moveOu">${locations.map(x=>`<option value="${x.id}" ${x.id===o.ou?"selected":""}>${x.name}</option>`).join("")}</select>
+  <div class="modal-actions">
+    <button class="btn secondary" onclick="closeModal()">Cancelar</button>
+    <button class="btn" onclick="saveMoveSelected()">Mover</button>
+  </div>
+ </div>`;
+}
+function saveMoveSelected(){
+ const o=findObj(selected.type,selected.id);
+ if(!o)return;
+ const old=containerName(o.ou);
+ o.ou=document.getElementById("moveOu").value;
+ addEvent(5139,"Directory object moved: "+(o.sam||o.name)+" from "+old+" to "+containerName(o.ou),"medium");
+ append(`\nPS C:\\Lab> Move-ADObject -Identity "${o.sam||o.name}" -TargetPath "${containerName(o.ou)}"\nSUCCESS: objeto movido.`);
+ closeModal(); renderAll();
+}
+function manageMembership(){
+ const o=findObj(selected.type,selected.id);
+ if(!o || !["user","group"].includes(o.type)){alert("Selecione um usuário ou grupo.");return}
+ const modal=document.getElementById("modal");
+ modal.classList.remove("hidden");
+ if(o.type==="user"){
+   modal.innerHTML=`<div class="modal-card">
+    <h3>Gerenciar grupos do usuário</h3>
+    <p class="small">Usuário: <strong>${o.sam}</strong></p>
+    <label>Adicionar ao grupo</label>
+    <select id="memberGroup">${db.groups.map(g=>`<option value="${g.name}">${g.name}</option>`).join("")}</select>
+    <div class="toolbar" style="margin-top:12px">
+      <button class="btn" onclick="addUserToSelectedGroup()">Adicionar</button>
+      <button class="btn danger" onclick="removeUserFromSelectedGroup()">Remover</button>
+    </div>
+    <p><strong>Member Of:</strong> ${o.groups.join(", ")||"-"}</p>
+    <div class="modal-actions"><button class="btn secondary" onclick="closeModal()">Fechar</button></div>
+   </div>`;
+ } else {
+   modal.innerHTML=`<div class="modal-card">
+    <h3>Gerenciar membros do grupo</h3>
+    <p class="small">Grupo: <strong>${o.name}</strong></p>
+    <label>Usuário</label>
+    <select id="groupUser">${db.users.map(u=>`<option value="${u.sam}">${u.name} (${u.sam})</option>`).join("")}</select>
+    <div class="toolbar" style="margin-top:12px">
+      <button class="btn" onclick="addMemberToSelectedGroup()">Adicionar membro</button>
+      <button class="btn danger" onclick="removeMemberFromSelectedGroup()">Remover membro</button>
+    </div>
+    <p><strong>Membros:</strong> ${o.members.join(", ")||"-"}</p>
+    <div class="modal-actions"><button class="btn secondary" onclick="closeModal()">Fechar</button></div>
+   </div>`;
+ }
+}
+function addUserToSelectedGroup(){
+ const u=findObj("user",selected.id);
+ const groupName=document.getElementById("memberGroup").value;
+ const g=db.groups.find(x=>x.name===groupName);
+ if(!u||!g)return;
+ if(!u.groups.includes(groupName))u.groups.push(groupName);
+ if(!g.members.includes(u.sam))g.members.push(u.sam);
+ u.last="4728 Added to group";
+ addEvent(4728,"A member was added to a security-enabled group: "+u.sam+" -> "+groupName, groupName.includes("Admin")?"high":"medium");
+ closeModal(); renderAll();
+}
+function removeUserFromSelectedGroup(){
+ const u=findObj("user",selected.id);
+ const groupName=document.getElementById("memberGroup").value;
+ const g=db.groups.find(x=>x.name===groupName);
+ if(!u||!g)return;
+ u.groups=u.groups.filter(x=>x!==groupName);
+ g.members=g.members.filter(x=>x!==u.sam);
+ u.last="4729 Removed from group";
+ addEvent(4729,"A member was removed from a security-enabled group: "+u.sam+" -> "+groupName,"medium");
+ closeModal(); renderAll();
+}
+function addMemberToSelectedGroup(){
+ const g=findObj("group",selected.id);
+ const sam=document.getElementById("groupUser").value;
+ const u=db.users.find(x=>x.sam===sam);
+ if(!g||!u)return;
+ if(!g.members.includes(sam))g.members.push(sam);
+ if(!u.groups.includes(g.name))u.groups.push(g.name);
+ u.last="4728 Added to group";
+ addEvent(4728,"A member was added to a security-enabled group: "+sam+" -> "+g.name, g.name.includes("Admin")?"high":"medium");
+ closeModal(); renderAll();
+}
+function removeMemberFromSelectedGroup(){
+ const g=findObj("group",selected.id);
+ const sam=document.getElementById("groupUser").value;
+ const u=db.users.find(x=>x.sam===sam);
+ if(!g||!u)return;
+ g.members=g.members.filter(x=>x!==sam);
+ u.groups=u.groups.filter(x=>x!==g.name);
+ u.last="4729 Removed from group";
+ addEvent(4729,"A member was removed from a security-enabled group: "+sam+" -> "+g.name,"medium");
+ closeModal(); renderAll();
+}
+function checkFinish(){document.getElementById("finishBtn").disabled=!(done.enum&&done.spray&&done.group&&done.contain)}
+function showGuide(id,text){const old=document.querySelector(".arrow");if(old)old.remove();const el=document.getElementById(id);if(!el)return;el.scrollIntoView({behavior:"smooth",block:"center"});setTimeout(()=>{const r=el.getBoundingClientRect();const a=document.createElement("div");a.className="arrow";a.style.left=Math.max(18,r.left+r.width/2-17)+"px";a.style.top=Math.max(72,r.top-38)+"px";document.body.appendChild(a);const g=document.getElementById("guideText");g.classList.remove("hidden");g.innerText=text},300)}
+async function finishLab(){
+ const name=localStorage.getItem("ad_lab_name")||"Aluno"; const d=new Date(); const enc=new TextEncoder().encode(name+d.toISOString()+"BeSafeADFull2026"); const buf=await crypto.subtle.digest("SHA-256",enc); const hash=Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,"0")).join("");
+ const c=document.createElement("canvas"); c.width=1500; c.height=1050; const x=c.getContext("2d");
+ const grad=x.createLinearGradient(0,0,1500,1050); grad.addColorStop(0,"#fff"); grad.addColorStop(.5,"#eef8ff"); grad.addColorStop(1,"#e9e6ff"); x.fillStyle=grad; x.fillRect(0,0,1500,1050);
+ x.strokeStyle="#0078d4"; x.lineWidth=16; x.strokeRect(40,40,1420,970); x.strokeStyle="#6b5cff"; x.lineWidth=4; x.strokeRect(78,78,1344,892);
+ x.fillStyle="#0078d4"; x.font="bold 36px Segoe UI"; x.fillText("BE SAFE ACADEMY",115,155);
+ x.fillStyle="#111827"; x.font="bold 66px Segoe UI"; x.fillText("Certificado de Conclusão",115,270);
+ x.fillStyle="#334155"; x.font="30px Segoe UI"; x.fillText("Certificamos que",115,350);
+ x.fillStyle="#0f172a"; x.font="bold 56px Segoe UI"; x.fillText(name,115,435);
+ x.fillStyle="#334155"; x.font="29px Segoe UI"; wrap(x,"concluiu o laboratório prático de Active Directory 2026, explorando ADUC, OUs, containers, usuários, grupos, computadores, GPOs, auditoria, eventos Windows, simulação controlada de ataque, contenção e hardening defensivo.",115,535,1260,44);
+ x.fillStyle="#0f172a"; x.font="27px Segoe UI"; x.fillText("Data: "+d.toLocaleDateString("pt-BR"),115,745);
+ x.font="20px Consolas"; wrap(x,"Hash: "+hash,115,805,1260,31);
+ x.fillStyle="#0078d4"; x.font="bold 36px Segoe UI"; x.fillText("Mariana BS - Cybersecurity Engineer",115,940);
+ x.fillStyle="#334155"; x.font="25px Segoe UI"; x.fillText("Instrutora",115,982);
+ const link=document.createElement("a"); link.download="certificado_be_safe_ad_lab_full_2026.png"; link.href=c.toDataURL("image/png"); link.click();
+}
+function wrap(ctx,text,x,y,w,h){const words=text.split(" ");let line="";for(let n=0;n<words.length;n++){const test=line+words[n]+" ";if(ctx.measureText(test).width>w&&n>0){ctx.fillText(line,x,y);line=words[n]+" ";y+=h}else line=test}ctx.fillText(line,x,y)}
+</script>
+</body>
+</html>
